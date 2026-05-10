@@ -5,6 +5,9 @@
 from services.groq_client import get_groq_client
 from services.vector_store import get_vector_store
 from services.prompt_loader import get_prompt_loader
+import logging
+
+logger = logging.getLogger(__name__)
 
 class RAGPipeline:
     """Orchestrates Retrieval-Augmented Generation."""
@@ -36,7 +39,7 @@ class RAGPipeline:
         """
         # Step 1: Retrieve context
         context = self._get_context(user_input)
-        print(f"[RAG] Retrieved context length: {len(context)} chars")
+        logger.info(f"[RAG] Retrieved context length: {len(context)} chars")
         
         # Step 2: Load prompt
         system_prompt = self.prompt_loader.get_prompt(prompt_name)

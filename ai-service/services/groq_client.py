@@ -3,8 +3,11 @@
 # Day 2 — Groq LLaMA-3.3-70b Integration
 
 import os
+import logging
 from groq import Groq
 from dotenv import load_dotenv
+
+logger = logging.getLogger(__name__)
 
 # Load environment variables from .env
 load_dotenv()
@@ -50,7 +53,7 @@ class GroqClient:
             response_text = chat_completion.choices[0].message.content
             tokens_used = chat_completion.usage.total_tokens if chat_completion.usage else 0
 
-            print(f"[GROQ] Response generated — tokens used: {tokens_used}")
+            logger.info(f"[GROQ] Response generated — tokens used: {tokens_used}")
 
             return {
                 "success": True,
@@ -60,7 +63,7 @@ class GroqClient:
             }
 
         except Exception as e:
-            print(f"[GROQ ERROR] {str(e)}")
+            logger.error(f"[GROQ ERROR] {str(e)}")
             return {
                 "success": False,
                 "response": None,

@@ -5,6 +5,9 @@
 import re
 from flask import request, jsonify
 from functools import wraps
+import logging
+
+logger = logging.getLogger(__name__)
 
 # --- List of dangerous prompt injection phrases ---
 INJECTION_PATTERNS = [
@@ -91,7 +94,7 @@ def detect_pii(text):
             # Replace PII with [REDACTED] so it never reaches Groq or logs
             masked_text = re.sub(pattern, f'[REDACTED-{pii_type.upper()}]', masked_text)
             # Log that PII was found — but never log the actual PII value!
-            print(f"[PII AUDIT] PII detected and masked: type={pii_type}, count={len(matches)}")
+            logger.warning(f"[PII AUDIT] PII detected and masked: type={pii_type}, count={len(matches)}")
 
     return {
         "has_pii": len(found_pii_types) > 0,
@@ -174,7 +177,7 @@ def sanitise_request(f):
             result = sanitise_input(user_input)
 
             if not result["is_safe"]:
-                print(f"[SECURITY] Input rejected: {result['error']} | Raw input: {user_input[:100]}")
+                logger.warning(f"[SECURITY] Input rejected: {result['error']} | Raw input: {user_input[:100]}")
                 return jsonify({
                     "success": False,
                     "error": result["error"]
